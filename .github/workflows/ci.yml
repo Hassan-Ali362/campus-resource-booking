@@ -33,5 +33,17 @@ jobs:
           npm run vercel-build
           node -e "const m = require('./dist/vercel/index.js'); (m.default ?? m).listen(4555)" &
           curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://localhost:4555/api/health
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run infra:up
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
