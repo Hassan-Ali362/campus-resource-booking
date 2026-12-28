@@ -1,0 +1,37 @@
+name: CI
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run infra:up
+      - run: npm run db:generate -w @campus/api
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - name: Vercel build of the API, then load its entry point
+        working-directory: apps/api
+        env:
+          # Throwaway values for this runner only
+          DATABASE_URL: postgresql://campus:campus_local_only@localhost:5433/campus
+          REDIS_URL: redis://localhost:6380
+          JWT_SECRET: ci-only-secret-that-is-long-enough-to-pass
+        run: |
+          npm run vercel-build
+          node -e "const m = require('./dist/vercel/index.js'); (m.default ?? m).listen(4555)" &
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://localhost:4555/api/health
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
