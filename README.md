@@ -90,6 +90,8 @@ npm run lint
 
 On Windows the E2E tests use the installed Edge. Elsewhere run `npx playwright install chromium` once.
 
+Every push runs all of these on [GitHub Actions](https://github.com/Hassan-Ali362/campus-resource-booking/actions/workflows/ci.yml).
+
 ## Health and logs
 
 ```bash
