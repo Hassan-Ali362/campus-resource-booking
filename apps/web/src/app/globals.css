@@ -1,0 +1,57 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: #f4f7f5;
+  --color-surface: #ffffff;
+  --color-line: #d5dfda;
+  --color-ink: #12261f;
+  --color-muted: #4c6058;
+  --color-pine: #0e5a47;
+  --color-pine-dark: #0a4335;
+  --color-pine-tint: #e2f0ea;
+  --color-marigold: #f4b740;
+  --color-marigold-tint: #fdf0d2;
+  --color-amber-ink: #7a4a00;
+  --color-sky-tint: #e0ecfa;
+  --color-sky-ink: #17497f;
+  --color-danger: #a92a1f;
+  --color-danger-tint: #fbe6e3;
+}
+
+@layer base {
+  html {
+    accent-color: var(--color-pine);
+    scrollbar-color: #a9bbb3 transparent;
+  }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+  }
+  /* Not on body: it also widens commas and full stops in this typeface. */
+  td { font-variant-numeric: tabular-nums; }
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.015em; }
+  ::selection { background: var(--color-marigold); color: var(--color-ink); }
+  :focus-visible { outline: 3px solid var(--color-marigold); outline-offset: 2px; }
+  button:not(:disabled), select:not(:disabled) { cursor: pointer; }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary { @apply bg-pine text-white hover:bg-pine-dark; }
+  .btn-secondary { @apply border border-line bg-surface text-ink hover:border-pine hover:text-pine; }
+  .btn-danger { @apply border border-danger bg-surface text-danger hover:bg-danger hover:text-white; }
+  .btn-small { @apply min-h-9 px-3 py-1; }
+  .control {
+    @apply block min-h-11 w-full rounded-lg border border-[#8fa39a] bg-surface px-3 py-2 text-base text-ink placeholder:text-muted aria-invalid:border-danger sm:text-sm;
+  }
+  .panel { @apply rounded-xl border border-line bg-surface; }
+  .container-page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
