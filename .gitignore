@@ -12,3 +12,6 @@ test-results/
 coverage/
 *.log
 .DS_Store
+
+# Submission document, handed in separately
+/FA23-BCS-115_*.pdf
