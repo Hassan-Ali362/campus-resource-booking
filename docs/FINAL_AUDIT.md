@@ -62,7 +62,7 @@ Paths are inside `apps/web/src` unless they start with `/`.
 | Secrets not committed | PASS | `/.gitignore` | only `.env.example` files are tracked |
 | Vercel deployment | PASS | `/docs/DEPLOYMENT.md`, `/apps/api/vercel.json` | https://campus-booking-web.vercel.app answers 200 |
 | Environment variables set in Vercel | PASS | `/docs/DEPLOYMENT.md` | the live site reaches the live API and sign-in works |
-| Live `/api/health` and live site | PASS | `evidence/live-check.txt` | health 200; sign-in, roles, reservation, approval, private live updates, cancelling |
+| Live `/api/health` and live site | PASS | `evidence/live-check.txt`, `evidence/live/` | health 200; sign-in, roles, reservation, approval, private live updates, cancelling |
 
 ## Known limits
 

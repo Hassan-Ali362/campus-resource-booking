@@ -29,7 +29,7 @@ apps/api          Express API (src/routes, services, middleware, lib), prisma/, 
 packages/shared   Types, Zod schemas, status rules and event names used by both
 e2e               Playwright tests
 docs              Architecture, contract, RBAC, events, caching, deployment, audit
-evidence          Test screenshot, correlated logs, build output, page screenshots
+evidence          Test screenshot, correlated logs, build output, screenshots of the local pages (screens) and the live site (live)
 scripts           Evidence capture
 DECISIONS.md      Rendering strategy per page
 ```
