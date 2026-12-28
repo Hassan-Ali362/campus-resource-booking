@@ -1,0 +1,33 @@
+{
+  "name": "campus-resource-booking",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CUI Campus Resource Booking Service (CSC337, Variant 1: Event / Reservation)",
+  "workspaces": ["apps/*", "packages/*"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "infra:up": "docker compose up -d --wait",
+    "infra:down": "docker compose down",
+    "db:migrate": "npm run db:migrate -w @campus/api",
+    "db:seed": "npm run db:seed -w @campus/api",
+    "dev:api": "npm run dev -w @campus/api",
+    "dev:web": "npm run dev -w @campus/web",
+    "build:api": "npm run build -w @campus/api",
+    "build:web": "npm run build -w @campus/web",
+    "test": "jest",
+    "test:web": "jest --selectProjects web",
+    "test:api": "jest --selectProjects api",
+    "test:e2e": "playwright test",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint -w @campus/web"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0",
+    "@swc/core": "^1.10.0",
+    "@swc/jest": "^0.2.37",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22.0.0",
+    "jest": "^30.0.0",
+    "typescript": "~5.9.0"
+  }
+}
