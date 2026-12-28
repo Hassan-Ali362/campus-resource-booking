@@ -71,7 +71,7 @@ npm run dev:web       # http://localhost:3001, in a second terminal
 |---|---|---|
 | `DATABASE_URL`, `REDIS_URL` | api | connections |
 | `JWT_SECRET` | api | signs tokens, at least 32 characters |
-| `CORS_ORIGINS` | api | allowed site addresses, comma-separated |
+| `CORS_ORIGINS` | api | sites whose pages may call the REST API directly, comma-separated; the website itself does not need it |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | api | seeded admin; skipped without a password |
 | `PORT`, `LOG_LEVEL`, `LIST_CACHE_TTL_SECONDS`, `REDIS_TIMEOUT_MS` | api | optional |
 | `API_BASE_URL` | web, server only | where the API is |
@@ -81,7 +81,7 @@ npm run dev:web       # http://localhost:3001, in a second terminal
 ## Tests
 
 ```bash
-npm test              # 6 component and 29 API integration tests; needs infra:up
+npm test              # 6 component and 30 API integration tests; needs infra:up
 npm run test:web      # component tests only, no database needed
 npm run test:e2e      # 7 browser tests on production builds and a separate database
 npm run typecheck
@@ -106,4 +106,4 @@ Full contract: [docs/API_CONTRACT.md](docs/API_CONTRACT.md).
 
 ## Deployment
 
-Vercel for the site, Render for the API, PostgreSQL and Redis: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Two Vercel projects, one for the site and one for the API, with Neon PostgreSQL and Upstash Redis: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).

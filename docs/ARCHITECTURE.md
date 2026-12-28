@@ -34,6 +34,7 @@ flowchart LR
   SVC --> CACHE --> R[(Redis)]
   SVC --> P[(PostgreSQL)]
   SVC --> RT --> SIO
+  RT <-->|adapter| R
   SH -.-> Web
   SH -.-> Api
 ```
@@ -48,24 +49,29 @@ flowchart LR
 flowchart TB
   U[Browser]
   subgraph Vercel
-    CDN[Edge network<br/>SSG and ISR pages]
-    FN[Functions<br/>SSR, NextAuth, route handlers]
+    subgraph Site["Project: apps/web"]
+      CDN[CDN<br/>SSG and ISR pages]
+      FN[Functions<br/>SSR, NextAuth, route handlers]
+    end
+    subgraph Service["Project: apps/api"]
+      A1[API function, copy 1<br/>REST and WebSocket]
+      A2[API function, copy n]
+    end
   end
-  subgraph Render
-    API[Node service<br/>REST and WebSocket, one instance]
-    PG[(PostgreSQL)]
-    KV[(Redis-compatible Key Value)]
-  end
+  PG[(Neon PostgreSQL)]
+  KV[(Upstash Redis)]
   U -->|HTTPS| CDN --> FN
-  FN -->|HTTPS + Bearer token| API
-  U <-->|WSS + 60-second ticket| API
-  API -->|private network| PG
-  API -->|private network| KV
+  FN -->|HTTPS + Bearer token| A1
+  U <-->|WSS + 60-second ticket| A2
+  A1 --> PG
+  A2 --> PG
+  A1 <-->|cache, login limit, live updates| KV
+  A2 <-->|cache, login limit, live updates| KV
 ```
 
-Vercel functions cannot hold WebSocket connections open, so the API runs as a long-lived process elsewhere. With more than one API instance, Socket.IO would need its Redis adapter and the login limiter a Redis store.
+Vercel may run several copies of the API, and a user's socket can be on a different copy than the one handling a reservation. The Socket.IO Redis adapter passes every broadcast to all copies. The sockets use WebSocket only, because long polling would need every request of a client to reach the same copy.
 
-This is the intended production layout, described by `render.yaml` and [DEPLOYMENT.md](DEPLOYMENT.md). Locally, Docker Compose supplies PostgreSQL and Redis.
+A connection ends when the function reaches its time limit. The client reconnects with a new ticket and refetches its data. Setup: [DEPLOYMENT.md](DEPLOYMENT.md). Locally, one API process runs and Docker Compose supplies PostgreSQL and Redis.
 
 ## 3. Authentication flow
 

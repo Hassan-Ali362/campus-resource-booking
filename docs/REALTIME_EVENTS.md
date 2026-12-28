@@ -1,6 +1,6 @@
 # Real-time event catalogue
 
-Socket.IO on the API. Publisher: `apps/api/src/realtime.ts`, called by the services after the transaction commits. Subscriber: `apps/web/src/hooks/use-realtime.ts`.
+Socket.IO on the API. Publisher: `apps/api/src/realtime.ts`, called by the services after the transaction commits. Subscriber: `apps/web/src/hooks/use-realtime.ts`. Transport: WebSocket only. The Redis adapter carries broadcasts between copies of the API.
 
 | Event | Trigger | Payload | Receivers | Authorization |
 |---|---|---|---|---|
@@ -26,6 +26,7 @@ sequenceDiagram
   participant T as Staff
   S->>D: COMMIT
   S->>IO: seats:changed
+  Note over IO: Redis adapter shares it with all API copies
   IO-->>E: new seat count
   S->>IO: reservation:changed to user:{id} and staff
   IO-->>O: own reservation
@@ -36,4 +37,4 @@ sequenceDiagram
 
 `seats:changed` patches the cached events. The other two refetch the affected queries. After a reconnection every active query is refetched, because events missed while offline are not replayed.
 
-Verified by `apps/api/test/realtime.test.ts` (another student and a visitor receive no reservation) and the third test in `e2e/booking.spec.ts`.
+Verified by `apps/api/test/realtime.test.ts` (another student and a visitor receive no reservation, also across two copies of the API) and the third test in `e2e/booking.spec.ts`.

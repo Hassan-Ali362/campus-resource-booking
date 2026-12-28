@@ -23,6 +23,8 @@ Invalidation runs after the commit and before the response, so whoever made a re
 
 Commands fail fast (500 ms, no offline queue) and the request is served from PostgreSQL with `x-cache: BYPASS`. Health reports `degraded` with status 200, because the service still works. If only the invalidation fails, a page can stay old for at most one TTL.
 
+Redis also carries the login limit and live updates. Without it sign-in still works, unlimited, and live updates reach only the users connected to the same copy of the API.
+
 ## Layers above
 
 | Layer | Freshness |

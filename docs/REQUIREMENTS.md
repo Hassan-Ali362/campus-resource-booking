@@ -37,7 +37,7 @@ Sources: *CSC337 Advanced Web Technologies Lab Midterm* and *CSC337 Lab Final Te
 | Q3-3 | `evidence/tests.png` | 1 | `/evidence/tests.png` | viewing |
 | Q4-1 | `/api/health`, 200 or 503 | 1.5 | `app/api/health/route.ts` | curl with the API up and down |
 | Q4-2 | Pino, correlation ID, two log lines, `evidence/logs.txt` | 2.5 | `lib/logger.ts`, `src/middleware.ts`, API `lib/logger.ts` | `/evidence/logs.txt` |
-| Q4-3 | Vercel deployment with the API URL as an environment variable | 2 | `/render.yaml`, `DEPLOYMENT.md` | the live site |
+| Q4-3 | Vercel deployment with the API URL as an environment variable | 2 | `/apps/api/vercel.json`, `DEPLOYMENT.md` | the live site |
 
 ## Interpretation
 

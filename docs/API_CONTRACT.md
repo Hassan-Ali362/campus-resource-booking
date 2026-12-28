@@ -55,7 +55,7 @@ A 422 also has `details: [{ field, message }]`.
 | 404 | unknown event, reservation, user or route |
 | 409 | `NO_SEATS_LEFT`, `EVENT_CLOSED`, `EVENT_STARTED`, `INVALID_TRANSITION`, `EVENT_IN_USE`, `CAPACITY_BELOW_RESERVED`, `OWN_ROLE` |
 | 422 | well-formed JSON that breaks a field rule |
-| 429 | 10 failed sign-ins for one username and address within 15 minutes |
+| 429 | 10 failed sign-ins for one username and address within 15 minutes, counted in Redis |
 | 500 | unexpected; details only in the log |
 
 Schemas: `packages/shared/src/schemas.ts`.

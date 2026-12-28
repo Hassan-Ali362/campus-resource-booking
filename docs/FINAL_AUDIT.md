@@ -19,7 +19,7 @@ Commands: **T** = `npm test`, **E** = `npm run test:e2e`. Evidence: `evidence/te
 | Forward-only transitions | PASS | `packages/shared/src/domain.ts` | T `reservations` |
 | 409 on conflict, also under simultaneous requests | PASS | `createReservation` | T: 20 students, 5 seats, 5 succeed |
 | Browsing cached | PASS | `apps/api/src/services/event-cache.ts` | T `events` (`x-cache`) |
-| Private booking updates | PASS | `apps/api/src/realtime.ts` | T `realtime`, E |
+| Private booking updates | PASS | `apps/api/src/realtime.ts` | T `realtime` (also across two API copies), E |
 | Public availability updates | PASS | `apps/api/src/realtime.ts` | T `realtime`, E |
 | Application and infrastructure diagrams | PASS | `docs/ARCHITECTURE.md` | reading |
 | Data model | PASS | `docs/DATA_MODEL.md` | compared with the schema |
@@ -60,13 +60,13 @@ Paths are inside `apps/web/src` unless they start with `/`.
 | Health endpoint, real checks, 200 and 503 | PASS | `app/api/health/route.ts`, API `routes/health.ts` | curl with the API up (200) and stopped (503); T |
 | Pino and correlation ID | PASS | `lib/logger.ts`, `middleware.ts` | `evidence/logs.txt`, six lines with one ID |
 | Secrets not committed | PASS | `/.gitignore` | only `.env.example` files are tracked |
-| Vercel deployment | NOT DONE | `/docs/DEPLOYMENT.md`, `/render.yaml` | needs the student's accounts |
+| Vercel deployment | NOT DONE | `/docs/DEPLOYMENT.md`, `/apps/api/vercel.json` | needs the student's accounts |
 | Environment variables set in Vercel | NOT DONE | `/docs/DEPLOYMENT.md` | after deployment |
 | Live `/api/health` and live site | NOT DONE | | after deployment |
 
 ## Known limits
 
-- One API instance is assumed. More would need the Socket.IO Redis adapter and a shared store for the login limiter.
+- Live updates on Vercel depend on its WebSocket support and are to be checked on the live site.
 - After a role change the API applies the new role at once, but the site's menus change only at the next sign-in.
 - The booking form offers the first 100 events by date.
 - `npm test` failed once in about ten runs on this machine while it was short of memory. The failing test was not recorded. The likely cause was the 5-second limit per test, which is now 30 seconds for the API tests; the runs since then passed.

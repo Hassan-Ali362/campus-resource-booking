@@ -1,43 +1,60 @@
 # Deployment
 
-API, PostgreSQL and Redis on Render; web app on Vercel. Push the repository to GitHub first. Deploy the API first, because the web app needs its URL.
+Everything runs on Vercel, as two projects from the same repository. PostgreSQL (Neon) and Redis (Upstash) are added from Vercel's Storage tab. Deploy the API first, because the website needs its address.
 
-## 1. API on Render
+## 1. API project
 
-1. In Render choose **New > Blueprint** and select the repository. `render.yaml` creates the service, database and cache, and generates `JWT_SECRET` and `ADMIN_PASSWORD`.
-2. Enter any placeholder for `CORS_ORIGINS`, for example `https://example.com`. Step 3 sets the real one.
-3. Wait for the deployment, then open `https://<api>.onrender.com/api/health`.
-
-The start command applies migrations and runs the seed, which only adds what is missing.
-
-## 2. Web app on Vercel
-
-1. **Add New > Project**, import the repository and set **Root Directory** to `apps/web`.
+1. **Add New > Project**, import the repository, name it for example `campus-booking-api`, and set **Root Directory** to `apps/api`. `apps/api/vercel.json` sets the rest.
 2. Add these under **Environment Variables**:
 
 | Name | Value |
 |---|---|
-| `API_BASE_URL` | `https://<api>.onrender.com` |
-| `NEXT_PUBLIC_API_BASE_URL` | the same URL; used by the browser for the socket |
-| `NEXTAUTH_URL` | `https://<project>.vercel.app` |
-| `NEXTAUTH_SECRET` | output of `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"` |
+| `JWT_SECRET` | output of the command below |
+| `ADMIN_USERNAME` | `admin1` |
+| `ADMIN_PASSWORD` | a password of your choice |
 
-3. Deploy. `NEXT_PUBLIC_*` values are fixed at build time, so redeploy after changing one.
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+```
 
-## 3. Connect them
+3. Deploy. **This first build fails, because there is no database yet.** That is expected.
+4. In the project open **Storage** and create, on their free plans, a **Neon** (Postgres) and an **Upstash for Redis** database. Connect both to this project.
+5. Under **Settings > Environment Variables** check that `DATABASE_URL` and `REDIS_URL` now exist. If Redis was added under another name such as `KV_URL`, add `REDIS_URL` with that same `rediss://` value.
+6. **Deployments > … > Redeploy**. The build creates the tables, the test accounts and 12 events.
+7. Open `https://<api-project>.vercel.app/api/health`. It must say `"status":"healthy"`.
 
-Set `CORS_ORIGINS` on Render to `https://<project>.vercel.app`. Without it the live updates are blocked by the browser.
+## 2. Website project
 
-## 4. Check the live site
+1. **Add New > Project**, import the same repository again and set **Root Directory** to `apps/web`.
+2. Add these under **Environment Variables**:
+
+| Name | Value |
+|---|---|
+| `API_BASE_URL` | `https://<api-project>.vercel.app`, without a final `/` |
+| `NEXT_PUBLIC_API_BASE_URL` | the same address; the browser opens its live connection there |
+| `NEXTAUTH_URL` | `https://<web-project>.vercel.app` |
+| `NEXTAUTH_SECRET` | a new output of the command above |
+
+3. Deploy. If Vercel assigns another address than you entered, correct `NEXTAUTH_URL` and redeploy. `NEXT_PUBLIC_*` values are also fixed at build time.
+
+## 3. Check the live site
 
 - [ ] Home page shows the footer with name and registration number
 - [ ] `/resources` lists events; search works
 - [ ] `student1` can sign in, reserve and cancel
 - [ ] `staff1` can confirm that reservation, and the student sees it without reloading
-- [ ] `https://<project>.vercel.app/api/health` answers 200
+- [ ] `https://<web-project>.vercel.app/api/health` answers 200
 
-## Limits of the free plans
+Use the main `.vercel.app` address of each project. The longer address of a single deployment may ask visitors to sign in to Vercel.
 
-- Render stops a free service after 15 minutes without traffic, and the next request can take about a minute. `/api/health` on Vercel then reports 503 until the API is awake. Open the API's health URL shortly before a demonstration.
-- Render deletes free PostgreSQL databases after a limited time. Check the date in its dashboard.
+## How the API fits Vercel
+
+- `npm run vercel-build` bundles the API with the shared package into `dist/vercel/index.js`, applies migrations and runs the seed, which only adds what is missing. Migrations use `DATABASE_URL_UNPOOLED` when Neon provides it.
+- That file exports one HTTP server for REST and WebSocket. `src/server.ts` starts the same server locally.
+- Vercel may run several copies. Live updates pass between them through the Socket.IO Redis adapter, and the login limit is counted in Redis.
+- A WebSocket closes when the function reaches its time limit. The browser reconnects and reloads its data.
+
+## Limits
+
+- After a quiet period the first request is slower while the function and database start. Open the site shortly before a demonstration.
 - Seeded events are dated 6 to 38 days after the first deployment. Add new ones in the staff console later.
