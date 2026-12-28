@@ -1,0 +1,28 @@
+# Render Blueprint for the API, PostgreSQL and Redis. The web app deploys to Vercel.
+databases:
+  - name: campus-db
+    plan: free
+services:
+  - type: keyvalue
+    name: campus-cache
+    plan: free
+    ipAllowList: [] # private network only
+    maxmemoryPolicy: allkeys-lru
+  - type: web
+    name: campus-booking-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build:api
+    startCommand: npm run start:deployed -w @campus/api
+    healthCheckPath: /api/health
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: NODE_VERSION, value: "22" }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: ADMIN_USERNAME, value: admin1 }
+      - { key: ADMIN_PASSWORD, generateValue: true }
+      - { key: CORS_ORIGINS, sync: false } # the Vercel URL, entered in the dashboard
+      - key: DATABASE_URL
+        fromDatabase: { name: campus-db, property: connectionString }
+      - key: REDIS_URL
+        fromService: { type: keyvalue, name: campus-cache, property: connectionString }
