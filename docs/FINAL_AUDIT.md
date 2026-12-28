@@ -3,7 +3,7 @@
 Checked on 28 December 2026 on Windows 11 against local production builds, PostgreSQL 17 and Redis 8.
 PASS means implemented and checked by the listed method.
 
-Commands: **T** = `npm test`, **E** = `npm run test:e2e`. Evidence: `evidence/tests.png` for T, `evidence/e2e-output.txt` for E. Both files were recorded on Windows before the API moved to Vercel (35 tests then, 36 now). The current code is checked by [GitHub Actions](https://github.com/Hassan-Ali362/campus-resource-booking/actions/workflows/ci.yml), which runs T, E, typecheck, lint and the Vercel build of the API on Linux.
+Commands: **T** = `npm test`, **E** = `npm run test:e2e`. Evidence: `evidence/tests.png` for T, `evidence/e2e-output.txt` for E. The E output was recorded on Windows before the API moved to Vercel. The current code is checked by [GitHub Actions](https://github.com/Hassan-Ali362/campus-resource-booking/actions/workflows/ci.yml), which runs T, E, typecheck, lint and the Vercel build of the API on Linux.
 
 ## Midterm
 

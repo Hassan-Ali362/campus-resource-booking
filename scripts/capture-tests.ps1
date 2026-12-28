@@ -1,4 +1,4 @@
-# Runs `npm test` in a real console window and saves a picture of that window to evidence/tests.png.
+# Runs `npm test` in one process (needs less memory) in a real console window and saves a picture of that window to evidence/tests.png.
 # Usage: powershell -ExecutionPolicy Bypass -File scripts/capture-tests.ps1
 $root = Split-Path $PSScriptRoot
 Add-Type -AssemblyName System.Drawing
@@ -24,7 +24,7 @@ public class ConsoleCapture {
 [void][ConsoleCapture]::SetProcessDPIAware()
 $done = Join-Path $env:TEMP 'campus-npm-test-exit.txt'
 Remove-Item $done -ErrorAction SilentlyContinue
-$command = "title campus-npm-test & mode con cols=120 lines=66 & ping -n 8 127.0.0.1 >nul & cls & npm test & call echo %^errorlevel% > `"$done`""
+$command = "title campus-npm-test & mode con cols=120 lines=66 & ping -n 8 127.0.0.1 >nul & cls & npm test -- --runInBand & call echo %^errorlevel% > `"$done`""
 $process = Start-Process conhost.exe -ArgumentList "cmd.exe /k `"$command`"" -WorkingDirectory $root -PassThru
 $window = [IntPtr]::Zero
 for ($i = 0; $i -lt 30 -and $window -eq [IntPtr]::Zero; $i++) { Start-Sleep -Milliseconds 250; $window = [ConsoleCapture]::Find('campus-npm-test') }
