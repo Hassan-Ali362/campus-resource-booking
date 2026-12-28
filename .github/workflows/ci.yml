@@ -47,3 +47,22 @@ jobs:
       - run: npm run infra:up
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+
+  # Vercel installs only the website's own packages, so one missing from its package.json shows up here.
+  web-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci -w @campus/web
+      - run: npm run build -w @campus/web
+        env:
+          # Placeholders: the build must not depend on a running API
+          API_BASE_URL: http://localhost:4000
+          NEXT_PUBLIC_API_BASE_URL: http://localhost:4000
+          NEXTAUTH_URL: http://localhost:3001
+          NEXTAUTH_SECRET: ci-only-secret-that-is-long-enough-to-pass
