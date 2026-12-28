@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  STAFF
+  ADMIN
+}
+
+enum EventStatus {
+  OPEN
+  CLOSED
+}
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id           String        @id @default(cuid())
+  username     String        @unique
+  passwordHash String
+  name         String
+  role         Role          @default(STUDENT)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  reservations Reservation[]
+}
+
+/// Catalogue resource A (Variant 1). Exposed as /api/v1/resources.
+model Event {
+  id             String        @id @default(cuid())
+  title          String
+  description    String
+  category       String
+  venue          String
+  startsAt       DateTime
+  endsAt         DateTime
+  capacity       Int
+  /// Kept in step with reservations inside the same transaction. CHECK: 0..capacity
+  seatsAvailable Int
+  status         EventStatus   @default(OPEN)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  reservations   Reservation[]
+
+  @@index([startsAt, id])
+}
+
+/// Booking resource B (Variant 1). Exposed as /api/v1/bookings.
+model Reservation {
+  id        String            @id @default(cuid())
+  seats     Int
+  status    ReservationStatus @default(PENDING)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  eventId   String
+  userId    String
+  event     Event             @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user      User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, createdAt])
+  @@index([eventId, status])
+  @@index([status, createdAt])
+}
