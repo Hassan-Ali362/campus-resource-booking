@@ -1,4 +1,5 @@
 import type { Server as HttpServer } from 'node:http';
+import { createAdapter } from '@socket.io/redis-adapter';
 import { Server } from 'socket.io';
 import {
   isManager,
@@ -11,16 +12,35 @@ import {
 import { config } from './config';
 import { prisma } from './lib/db';
 import { logger } from './lib/logger';
+import { createPubSubClient } from './lib/redis';
 import { verifyToken } from './lib/tokens';
 
 const userRoom = (userId: string) => `user:${userId}`;
 const STAFF_ROOM = 'staff';
 
 type NoEvents = Record<string, never>;
-let io: Server<NoEvents, ServerToClientEvents> | undefined;
+type RealtimeServer = Server<NoEvents, ServerToClientEvents>;
+let io: RealtimeServer | undefined;
 
+/** Starts Socket.IO on an HTTP server and makes it the publisher for this process. */
 export function attachRealtime(server: HttpServer) {
-  io = new Server<NoEvents, ServerToClientEvents>(server, { cors: { origin: config.CORS_ORIGINS } });
+  const attached = createRealtimeServer(server);
+  io = attached.io;
+  return attached;
+}
+
+/**
+ * The host may run several copies of the API, each holding some of the
+ * sockets. The Redis adapter passes every broadcast on to all of them.
+ */
+export function createRealtimeServer(server: HttpServer) {
+  const publisher = createPubSubClient();
+  const subscriber = createPubSubClient();
+  const io: RealtimeServer = new Server(server, {
+    // Long polling needs every request of a client to reach the same copy, which is not guaranteed.
+    transports: ['websocket'],
+    adapter: createAdapter(publisher, subscriber, { key: `${config.CACHE_PREFIX}:socket.io` }),
+  });
 
   // Visitors may connect without a ticket and only get public broadcasts.
   // A ticket that is present must be valid. Rooms are chosen here, never by the client.
@@ -39,7 +59,13 @@ export function attachRealtime(server: HttpServer) {
       next(new Error('UNAVAILABLE'));
     }
   });
-  return io;
+
+  const close = async (): Promise<void> => {
+    await io.close(); // also closes the HTTP server
+    publisher.disconnect();
+    subscriber.disconnect();
+  };
+  return { io, close };
 }
 
 /** Call these only after the transaction has committed. */

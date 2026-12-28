@@ -23,6 +23,7 @@ export function useRealtime(): void {
     if (!SOCKET_URL || status === 'loading') return;
 
     const socket: Socket<ServerToClientEvents> = io(SOCKET_URL, {
+      transports: ['websocket'], // the API does not offer long polling
       // Called for every connection attempt, so each one gets a fresh short-lived ticket.
       auth: (send) => {
         if (!userId) return send({});

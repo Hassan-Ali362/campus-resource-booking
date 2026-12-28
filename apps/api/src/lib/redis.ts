@@ -1,3 +1,4 @@
+import { once } from 'node:events';
 import Redis from 'ioredis';
 import { config } from '../config';
 import { logger } from './logger';
@@ -23,5 +24,21 @@ const report = (state: string, level: 'info' | 'warn', details: object = {}): vo
 };
 redis.on('ready', () => report('ready', 'info'));
 redis.on('error', (err: Error) => report('unavailable, serving from the database', 'warn', { reason: err.message }));
+
+/** For health checks. A process that has only just started gets a moment to finish connecting. */
+export async function pingRedis(timeoutMs: number): Promise<void> {
+  if (redis.status !== 'ready') await once(redis, 'ready', { signal: AbortSignal.timeout(timeoutMs) });
+  await redis.ping();
+}
+
+/**
+ * A connection for Socket.IO's publish/subscribe traffic. Unlike the cache it
+ * waits for Redis, because the adapter does not handle rejected commands.
+ */
+export function createPubSubClient(): Redis {
+  const client = new Redis(config.REDIS_URL, { maxRetriesPerRequest: null });
+  client.on('error', () => undefined); // the cache connection already reports outages
+  return client;
+}
 
 export const connectRedis = (): Promise<void> => redis.connect().catch(() => undefined);

@@ -1,9 +1,10 @@
 import { Router } from 'express';
 import { prisma } from '../lib/db';
 import { logger } from '../lib/logger';
-import { redis } from '../lib/redis';
+import { pingRedis } from '../lib/redis';
 
-const PROBE_TIMEOUT_MS = 2_000;
+/** Allows for a serverless database waking up. Must stay below the web app's 8-second limit. */
+const PROBE_TIMEOUT_MS = 5_000;
 
 async function probe(name: string, check: () => Promise<unknown>): Promise<'up' | 'down'> {
   let timer: NodeJS.Timeout | undefined;
@@ -25,7 +26,7 @@ async function probe(name: string, check: () => Promise<unknown>): Promise<'up' 
 export const healthRoutes = Router().get('/', async (_req, res) => {
   const [database, cache] = await Promise.all([
     probe('database', () => prisma.$queryRaw`SELECT 1`),
-    probe('redis', () => redis.ping()),
+    probe('redis', () => pingRedis(PROBE_TIMEOUT_MS)),
   ]);
   const status = database === 'down' ? 'unhealthy' : cache === 'down' ? 'degraded' : 'healthy';
   logger.info({ status, database, redis: cache }, 'health evaluated');

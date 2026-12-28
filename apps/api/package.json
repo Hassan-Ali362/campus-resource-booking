@@ -4,9 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "tsx watch --env-file=.env src/server.ts",
-    "build": "prisma generate && esbuild src/server.ts prisma/seed.ts --bundle --platform=node --target=node20 --packages=external --alias:@campus/shared=../../packages/shared/src/index.ts --outdir=dist --sourcemap",
+    "build": "prisma generate && esbuild src/server.ts src/vercel.ts prisma/seed.ts --bundle --platform=node --target=node20 --packages=external --alias:@campus/shared=../../packages/shared/src/index.ts --outdir=dist --sourcemap",
     "start": "node dist/src/server.js",
     "start:deployed": "prisma migrate deploy && node dist/prisma/seed.js && node dist/src/server.js",
+    "vercel-build": "npm run build && mkdir -p dist/vercel && cp dist/src/vercel.js dist/vercel/index.js && DATABASE_URL=\"${DATABASE_URL_UNPOOLED:-$DATABASE_URL}\" prisma migrate deploy && node dist/prisma/seed.js",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx --env-file=.env prisma/seed.ts",
@@ -15,6 +16,7 @@
   "dependencies": {
     "@campus/shared": "*",
     "@prisma/client": "^6.0.0",
+    "@socket.io/redis-adapter": "^8.3.0",
     "bcryptjs": "^3.0.0",
     "cors": "^2.8.5",
     "express": "^5.0.0",

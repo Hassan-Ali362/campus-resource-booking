@@ -3,6 +3,7 @@ import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import { loginSchema } from '@campus/shared';
 import { AppError } from '../lib/errors';
 import { parseBody } from '../lib/http';
+import { RedisRateLimitStore } from '../lib/rate-limit-store';
 import { signSocketTicket } from '../lib/tokens';
 import { currentUser, requireLogin } from '../middleware/auth';
 import { login } from '../services/users';
@@ -16,6 +17,8 @@ export function authRoutes(): Router {
     windowMs: 15 * 60 * 1000,
     limit: 10,
     skipSuccessfulRequests: true,
+    store: new RedisRateLimitStore('login'),
+    passOnStoreError: true, // signing in must not depend on Redis
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     keyGenerator: (req) => `${ipKeyGenerator(req.ip ?? '')}|${String(req.body?.username ?? '').trim().slice(0, 50)}`,

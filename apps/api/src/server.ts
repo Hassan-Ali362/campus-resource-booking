@@ -1,17 +1,11 @@
-import { createServer } from 'node:http';
-import { createApp } from './app';
 import { config } from './config';
+import { createHttpServer } from './http-server';
 import { prisma } from './lib/db';
 import { logger } from './lib/logger';
-import { connectRedis, redis } from './lib/redis';
-import { attachRealtime } from './realtime';
+import { redis } from './lib/redis';
 
-const server = createServer(createApp());
-const io = attachRealtime(server);
-
-void connectRedis();
-// Prisma connects lazily by default; doing it now keeps the first health check from timing out.
-prisma.$connect().catch((err: unknown) => logger.error({ err }, 'database unavailable at startup'));
+/** Entry point for a normal long-running process: local development and tests. */
+const { server, close } = createHttpServer();
 server.listen(config.PORT, () => logger.info({ port: config.PORT }, 'api listening'));
 
 let stopping = false;
@@ -20,7 +14,7 @@ async function shutdown(signal: string): Promise<void> {
   stopping = true;
   logger.info({ signal }, 'shutting down');
   setTimeout(() => process.exit(1), 10_000).unref();
-  await io.close(); // also closes the HTTP server
+  await close();
   await prisma.$disconnect();
   redis.disconnect();
   process.exit(0);
