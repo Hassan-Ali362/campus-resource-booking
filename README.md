@@ -6,8 +6,8 @@ Staff publish campus events, students reserve seats, staff approve the reservati
 
 | | |
 |---|---|
-| Live site | _add after deployment_ |
-| Live health | _add after deployment_ |
+| Live site | https://campus-booking-web.vercel.app |
+| Live health | https://campus-booking-web.vercel.app/api/health |
 
 ## Features
 

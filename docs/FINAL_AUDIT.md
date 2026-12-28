@@ -1,7 +1,7 @@
 # Final audit
 
 Checked on 28 December 2026 on Windows 11 against local production builds, PostgreSQL 17 and Redis 8.
-PASS means implemented and checked by the listed method. NOT DONE items need the student's own accounts.
+PASS means implemented and checked by the listed method.
 
 Commands: **T** = `npm test`, **E** = `npm run test:e2e`. Evidence: `evidence/tests.png` for T, `evidence/e2e-output.txt` for E. Both files were recorded on Windows before the API moved to Vercel (35 tests then, 36 now). The current code is checked by [GitHub Actions](https://github.com/Hassan-Ali362/campus-resource-booking/actions/workflows/ci.yml), which runs T, E, typecheck, lint and the Vercel build of the API on Linux.
 
@@ -60,13 +60,13 @@ Paths are inside `apps/web/src` unless they start with `/`.
 | Health endpoint, real checks, 200 and 503 | PASS | `app/api/health/route.ts`, API `routes/health.ts` | curl with the API up (200) and stopped (503); T |
 | Pino and correlation ID | PASS | `lib/logger.ts`, `middleware.ts` | `evidence/logs.txt`, six lines with one ID |
 | Secrets not committed | PASS | `/.gitignore` | only `.env.example` files are tracked |
-| Vercel deployment | NOT DONE | `/docs/DEPLOYMENT.md`, `/apps/api/vercel.json` | needs the student's accounts |
-| Environment variables set in Vercel | NOT DONE | `/docs/DEPLOYMENT.md` | after deployment |
-| Live `/api/health` and live site | NOT DONE | | after deployment |
+| Vercel deployment | PASS | `/docs/DEPLOYMENT.md`, `/apps/api/vercel.json` | https://campus-booking-web.vercel.app answers 200 |
+| Environment variables set in Vercel | PASS | `/docs/DEPLOYMENT.md` | the live site reaches the live API and sign-in works |
+| Live `/api/health` and live site | PASS | `evidence/live-check.txt` | health 200; sign-in, roles, reservation, approval, private live updates, cancelling |
 
 ## Known limits
 
-- Live updates on Vercel depend on its WebSocket support and are to be checked on the live site.
+- The live check was made by script over HTTP and WebSocket. The browser tests run against local production builds, not the live site.
 - After a role change the API applies the new role at once, but the site's menus change only at the next sign-in.
 - The booking form offers the first 100 events by date.
 - `npm test` failed once in about ten runs on this machine while it was short of memory. The failing test was not recorded. The likely cause was the 5-second limit per test, which is now 30 seconds for the API tests; the runs since then passed.

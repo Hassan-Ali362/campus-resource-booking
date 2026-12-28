@@ -2,6 +2,8 @@
 
 Everything runs on Vercel, as two projects from the same repository. PostgreSQL (Neon) and Redis (Upstash) are added from Vercel's Storage tab. Deploy the API first, because the website needs its address.
 
+Vercel adds a suffix when a name is taken, so always copy the address from your own project's **Domains**. A guessed address may be a stranger's site.
+
 ## 1. API project
 
 1. **Add New > Project**, import the repository, name it for example `campus-booking-api`, and set **Root Directory** to `apps/api`. `apps/api/vercel.json` sets the rest.

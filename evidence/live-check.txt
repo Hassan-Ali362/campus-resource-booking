@@ -1,0 +1,27 @@
+Live check, 28 December 2026
+Site: https://campus-booking-web.vercel.app
+API:  https://campus-resource-booking-viu9.vercel.app
+
+$ curl -i -H "x-correlation-id: exam-FA23-BCS-115" https://campus-booking-web.vercel.app/api/health
+HTTP/1.1 200 OK
+X-Correlation-Id: exam-FA23-BCS-115
+{"status":"healthy","uptime":119,"timestamp":"2026-12-28T13:46:10.918Z","dependencies":{"api":"up","database":"up","redis":"up"}}
+
+Output of a script that signed in through the site, called its routes and opened three WebSockets
+(student2, student1 and a visitor). It did not use a browser.
+
+anonymous staff data 401 | /dashboard /login?callbackUrl=%2Fdashboard
+login student2 role STUDENT token exposed: false
+login staff1 role STAFF token exposed: false
+login student1 role STUDENT token exposed: false
+student on staff data 403
+3 websockets connected
+event Intro to Machine Learning Workshop 40
+reserve 201 PENDING
+staff confirm 200 CONFIRMED
+student got [ 'reservation:changed', 'reservation:changed' ] | other student private 0 | visitor private 0
+visitor public [
+  'seats:changed {"eventId":"cmy7axosp0004nd4g0v7ghygx","seatsAvailable":39,"capacity":40,"status":"OPEN"}'
+]
+cancel 200 CANCELLED
+seats back 40 -> 40
