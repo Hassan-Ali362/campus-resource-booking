@@ -1,0 +1,15 @@
+$ curl -i -H "x-correlation-id: exam-FA23-BCS-115" http://localhost:3100/api/health
+HTTP/1.1 200 OK
+x-correlation-id: exam-FA23-BCS-115
+content-type: application/json
+{"status":"healthy","uptime":72,"timestamp":"2026-12-28T07:41:31.516Z","dependencies":{"api":"up","database":"up","redis":"up"}}
+
+--- campus-web (Next.js) log lines for this request
+{"level":"info","time":"2026-12-28T07:41:31.502Z","service":"campus-web","correlationId":"exam-FA23-BCS-115","method":"GET","path":"/api/health","msg":"request received"}
+{"level":"info","time":"2026-12-28T07:41:31.516Z","service":"campus-web","correlationId":"exam-FA23-BCS-115","dependencies":{"api":"up","database":"up","redis":"up"},"msg":"api health checked"}
+{"level":"info","time":"2026-12-28T07:41:31.517Z","service":"campus-web","correlationId":"exam-FA23-BCS-115","method":"GET","path":"/api/health","status":200,"durationMs":14,"msg":"request completed"}
+
+--- campus-api (Express) log lines for the same request, ID forwarded by campus-web
+{"level":"info","time":"2026-12-28T07:41:31.506Z","service":"campus-api","correlationId":"exam-FA23-BCS-115","method":"GET","path":"/api/health","msg":"request received"}
+{"level":"info","time":"2026-12-28T07:41:31.513Z","service":"campus-api","correlationId":"exam-FA23-BCS-115","status":"healthy","database":"up","redis":"up","msg":"health evaluated"}
+{"level":"info","time":"2026-12-28T07:41:31.513Z","service":"campus-api","correlationId":"exam-FA23-BCS-115","method":"GET","path":"/api/health","status":200,"durationMs":7,"msg":"request completed"}

@@ -1,0 +1,17 @@
+$ next build (route table)
+Route (app)                                 Size  First Load JS  Revalidate  Expire
+┌ ○ /                                      167 B         106 kB
+├ ○ /_not-found                            135 B         103 kB
+├ ƒ /api/auth/[...nextauth]                135 B         103 kB
+├ ƒ /api/bff/[...path]                     135 B         103 kB
+├ ƒ /api/health                            135 B         103 kB
+├ ƒ /api/staff/[...path]                   135 B         103 kB
+├ ○ /dashboard                           2.43 kB         158 kB
+├ ○ /icon.svg                                0 B            0 B
+├ ○ /login                               3.32 kB         142 kB
+├ ○ /resources                           4.34 kB         120 kB          1m      1y
+├ ƒ /resources/[id]                      1.73 kB         157 kB
+└ ƒ /staff                               3.82 kB         156 kB
+ƒ Middleware                             81.3 kB
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
